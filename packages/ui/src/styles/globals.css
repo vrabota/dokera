@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -39,6 +40,27 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Dokera design tokens (light mode only — see docs/DESIGN.md) */
+  --background: #f7f7fb;
+  --foreground: #1a1533;
+  --card: #ffffff;
+  --card-foreground: #1a1533;
+  --popover: #ffffff;
+  --popover-foreground: #1a1533;
+  --primary: #774be3;
+  --primary-foreground: #ffffff;
+  --secondary: #f0eef8;
+  --secondary-foreground: #1a1533;
+  --muted: #f0eef8;
+  --muted-foreground: #8a869e;
+  --accent: #f0eef8;
+  --accent-foreground: #1a1533;
+  --destructive: #dc2626;
+  --border: rgba(17, 12, 40, 0.08);
+  --input: rgba(17, 12, 40, 0.14);
+  --ring: #774be3;
+  --radius: 0.625rem;
 }
 
 .dark {
@@ -76,7 +98,8 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "Inter", "Inter Variable", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
