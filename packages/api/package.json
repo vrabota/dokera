@@ -9,7 +9,10 @@
       "default": "./src/*.ts"
     }
   },
-  "scripts": {},
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
   "dependencies": {
     "@dokera/auth": "workspace:*",
     "@dokera/db": "workspace:*",
@@ -23,6 +26,7 @@
   },
   "devDependencies": {
     "@dokera/config": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "^2.1.0"
   }
 }
