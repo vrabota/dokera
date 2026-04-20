@@ -226,6 +226,9 @@ importers:
       dotenv:
         specifier: 'catalog:'
         version: 17.4.2
+      drizzle-orm:
+        specifier: ^0.45.1
+        version: 0.45.2(@cloudflare/workers-types@4.20260420.1)(@neondatabase/serverless@1.1.0)(kysely@0.28.16)
       zod:
         specifier: 'catalog:'
         version: 4.3.6
