@@ -24,11 +24,15 @@ export function StatusControl({
   return (
     <div className="flex flex-col gap-1.5">
       <ToggleGroup
-        type="single"
-        value={value}
-        onValueChange={(v) => v && onChange(v as JobPostStatus)}
-        disabled={disabled}
-        className="rounded-md border border-border bg-muted p-0.5"
+        value={[value]}
+        onValueChange={(v) => {
+          const next = v[0];
+          if (next) onChange(next as JobPostStatus);
+        }}
+        className={cn(
+          "rounded-md border border-border bg-muted p-0.5",
+          disabled && "pointer-events-none opacity-60",
+        )}
       >
         <ToggleGroupItem value="draft" className="text-xs">
           Draft
