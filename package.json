@@ -1,0 +1,37 @@
+{
+  "name": "dokera",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:web": "turbo -F web dev",
+    "db:push": "turbo -F @dokera/db db:push",
+    "db:studio": "turbo -F @dokera/db db:studio",
+    "db:generate": "turbo -F @dokera/db db:generate",
+    "db:migrate": "turbo -F @dokera/db db:migrate",
+    "deploy": "turbo -F @dokera/infra deploy",
+    "destroy": "turbo -F @dokera/infra destroy",
+    "check": "oxlint && oxfmt --write"
+  },
+  "dependencies": {
+    "@dokera/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251213.0",
+    "@dokera/config": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "^0.26.0",
+    "oxlint": "^1.41.0",
+    "turbo": "^2.8.12",
+    "typescript": "catalog:"
+  },
+  "packageManager": "pnpm@9.14.2"
+}

@@ -1,0 +1,3 @@
+{
+  "extends": "@dokera/config/tsconfig.base.json"
+}

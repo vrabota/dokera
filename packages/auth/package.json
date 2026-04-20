@@ -1,0 +1,24 @@
+{
+  "name": "@dokera/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@dokera/db": "workspace:*",
+    "@dokera/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@dokera/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
