@@ -32,8 +32,8 @@ Supporting (used by status pills):
 
 ## Spacing & radius
 
-- Radius: `--radius: 0.625rem` (10px) for cards/modals; `6px` for inputs and
-  small pills.
+- Radius: `--radius: 0.625rem` (10px) for cards/modals; `rounded-sm` (6px)
+  for buttons, inputs, and small pills.
 - Page container: `max-w-[1180px]`, `px-7`, `py-7`.
 - Toolbar padding: `p-3`. Table row padding: `px-[18px] py-[15px]`.
 
@@ -48,8 +48,8 @@ Use `@dokera/ui/components/button`. Variants:
 - `ghost` — tertiary / toolbar actions.
 - `destructive` — delete / dangerous.
 
-Sizes: `default` (32px), `sm`, `lg`, `icon`. Do not inline colors; always
-rely on the token-backed variants.
+Sizes: `default` (36px), `sm` (32px), `lg` (40px), `icon`. Do not inline
+colors; always rely on the token-backed variants.
 
 ### Status pills
 

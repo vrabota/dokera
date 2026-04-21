@@ -1,7 +1,7 @@
 import type { RouterClient } from "@orpc/server";
 
 import { protectedProcedure, publicProcedure } from "../index";
-import { jobPostsRouter } from "./job-posts";
+import { jobPostsRouter } from "./job-posts/job-posts.router";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {

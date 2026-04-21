@@ -11,7 +11,7 @@ import { StatusPill } from "@/components/job-posts/status-pill";
 import { getUser } from "@/functions/get-user";
 import { orpc } from "@/utils/orpc";
 
-import { canOpen, missingRequired } from "@dokera/api/lib/job-post-rules";
+import { canOpen, missingRequired } from "@dokera/api/routers/job-posts/job-posts.utils";
 
 export const Route = createFileRoute("/jobs/$id")({
   component: JobDetailPage,

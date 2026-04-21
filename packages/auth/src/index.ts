@@ -1,4 +1,4 @@
-import { createDb } from "@dokera/db";
+import { db } from "@dokera/db";
 import * as schema from "@dokera/db/schema/auth";
 import { env } from "@dokera/env/server";
 import { betterAuth } from "better-auth";
@@ -6,8 +6,6 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 export function createAuth() {
-  const db = createDb();
-
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "pg",

@@ -1,13 +1,7 @@
 import { Button } from "@dokera/ui/components/button";
 import { Input } from "@dokera/ui/components/input";
 import { Label } from "@dokera/ui/components/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@dokera/ui/components/select";
+import { NativeSelect, NativeSelectOption } from "@dokera/ui/components/native-select";
 import { Textarea } from "@dokera/ui/components/textarea";
 import { cn } from "@dokera/ui/lib/utils";
 import { useForm } from "@tanstack/react-form";
@@ -17,12 +11,12 @@ import { z } from "zod";
 import { StatusControl } from "./status-control";
 
 import {
-  jobPostInputSchema,
+  jobPostCreateInput,
   scheduleTypeValues,
-} from "@dokera/api/lib/job-post-schemas";
-import { canOpen, missingRequired } from "@dokera/api/lib/job-post-rules";
+} from "@dokera/api/routers/job-posts/job-posts.dto";
+import { canOpen, missingRequired } from "@dokera/api/routers/job-posts/job-posts.utils";
 
-export type JobPostFormValues = z.infer<typeof jobPostInputSchema>;
+export type JobPostFormValues = z.infer<typeof jobPostCreateInput>;
 
 function getErrorMessage(err: unknown): string | undefined {
   if (!err) return undefined;
@@ -40,6 +34,17 @@ const SCHEDULE_LABELS: Record<(typeof scheduleTypeValues)[number], string> = {
   contract: "Contract",
   per_diem: "Per diem",
 };
+
+const SPECIALTY_OPTIONS = [
+  "Internal Medicine",
+  "Cardiology",
+  "Emergency Medicine",
+  "Pediatrics",
+  "Family Medicine",
+  "Psychiatry",
+  "Radiology",
+  "Surgery",
+];
 
 const DEFAULTS: JobPostFormValues = {
   title: "",
@@ -70,7 +75,7 @@ export function JobPostForm({
     defaultValues: { ...DEFAULTS, ...defaultValues } as JobPostFormValues,
     validators: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onSubmit: jobPostInputSchema as any,
+      onSubmit: jobPostCreateInput as any,
     },
     onSubmit: async ({ value }) => {
       setSubmitting(true);
@@ -125,23 +130,18 @@ export function JobPostForm({
               required
               error={getErrorMessage(field.state.meta.errors[0])}
             >
-              <Input
-                list="specialties"
+              <NativeSelect
+                className="w-full"
                 value={field.state.value ?? ""}
                 onChange={(e) => field.handleChange(e.target.value)}
                 onBlur={field.handleBlur}
                 aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <datalist id="specialties">
-                <option value="Internal Medicine" />
-                <option value="Cardiology" />
-                <option value="Emergency Medicine" />
-                <option value="Pediatrics" />
-                <option value="Family Medicine" />
-                <option value="Psychiatry" />
-                <option value="Radiology" />
-                <option value="Surgery" />
-              </datalist>
+              >
+                <NativeSelectOption value="">Select a specialty</NativeSelectOption>
+                {SPECIALTY_OPTIONS.map((s) => (
+                  <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>
+                ))}
+              </NativeSelect>
             </Field>
           )}
         </form.Field>
@@ -166,25 +166,21 @@ export function JobPostForm({
         <form.Field name="scheduleType">
           {(field) => (
             <Field label="Schedule type">
-              <Select
+              <NativeSelect
+                className="w-full"
                 value={field.state.value ?? ""}
-                onValueChange={(v) =>
+                onChange={(e) =>
                   field.handleChange(
-                    (v || null) as JobPostFormValues["scheduleType"],
+                    (e.target.value || null) as JobPostFormValues["scheduleType"],
                   )
                 }
+                onBlur={field.handleBlur}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a schedule" />
-                </SelectTrigger>
-                <SelectContent>
-                  {scheduleTypeValues.map((v) => (
-                    <SelectItem key={v} value={v}>
-                      {SCHEDULE_LABELS[v]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <NativeSelectOption value="">Select a schedule</NativeSelectOption>
+                {scheduleTypeValues.map((v) => (
+                  <NativeSelectOption key={v} value={v}>{SCHEDULE_LABELS[v]}</NativeSelectOption>
+                ))}
+              </NativeSelect>
             </Field>
           )}
         </form.Field>
