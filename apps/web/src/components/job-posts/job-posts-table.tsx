@@ -1,3 +1,4 @@
+import { Button } from "@dokera/ui/components/button";
 import { Input } from "@dokera/ui/components/input";
 import {
   Table,
@@ -12,6 +13,8 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { ApplicationStatusPill, type ApplicationStatus } from "@/components/applications/application-status-pill";
+
 import { StatusPill, type JobPostStatus } from "./status-pill";
 
 type Row = {
@@ -23,6 +26,11 @@ type Row = {
   startDate: string | null;
   status: JobPostStatus;
   createdAt: string | Date;
+  application?: {
+    id: string;
+    status: ApplicationStatus;
+    availabilityDate: string;
+  } | null;
 };
 
 const STATUSES: Array<"all" | JobPostStatus> = ["all", "draft", "open", "closed"];
@@ -35,7 +43,15 @@ const SCHEDULE_LABEL: Record<string, string> = {
   per_diem: "Per diem",
 };
 
-export function JobPostsTable({ rows }: { rows: Row[] }) {
+export function JobPostsTable({
+  rows,
+  mode = "admin",
+  onApply,
+}: {
+  rows: Row[];
+  mode?: "admin" | "physician";
+  onApply?: (row: Row) => void;
+}) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("all");
 
@@ -103,13 +119,17 @@ export function JobPostsTable({ rows }: { rows: Row[] }) {
               <TableHead>Schedule</TableHead>
               <TableHead>Start</TableHead>
               <TableHead>Status</TableHead>
+              {mode === "physician" ? <TableHead>Application</TableHead> : null}
               <TableHead aria-label="open" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
+                <TableCell
+                  colSpan={mode === "physician" ? 8 : 7}
+                  className="py-12 text-center text-sm text-muted-foreground"
+                >
                   {rows.length === 0
                     ? "No job posts available."
                     : "No job posts match this filter."}
@@ -117,7 +137,7 @@ export function JobPostsTable({ rows }: { rows: Row[] }) {
               </TableRow>
             ) : (
               filtered.map((r) => (
-                <TableRow key={r.id} className="cursor-pointer hover:bg-muted">
+                <TableRow key={r.id} className="hover:bg-muted">
                   <TableCell>
                     <Link to="/jobs/$id" params={{ id: r.id }} className="block">
                       <div className="font-semibold text-foreground">{r.title}</div>
@@ -137,6 +157,27 @@ export function JobPostsTable({ rows }: { rows: Row[] }) {
                   <TableCell>
                     <StatusPill status={r.status} />
                   </TableCell>
+                  {mode === "physician" ? (
+                    <TableCell>
+                      {r.application ? (
+                        <ApplicationStatusPill status={r.application.status} />
+                      ) : r.status === "open" ? (
+                        <Button
+                          size="sm"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onApply?.(r);
+                          }}
+                        >
+                          Apply
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">
+                          {r.status === "closed" ? "Closed" : "Draft"}
+                        </span>
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell className="text-muted-foreground">
                     <Link to="/jobs/$id" params={{ id: r.id }}>
                       <ChevronRight className="size-4" />

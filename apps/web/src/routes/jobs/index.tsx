@@ -2,9 +2,12 @@ import { Button } from "@dokera/ui/components/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { FileText, Plus } from "lucide-react";
+import { useState } from "react";
 
+import { ApplyDialog } from "@/components/applications/apply-dialog";
 import { EmptyState } from "@/components/job-posts/empty-state";
 import { JobPostsTable } from "@/components/job-posts/job-posts-table";
+import { usePersona } from "@/components/persona/persona-context";
 import { getUser } from "@/functions/get-user";
 import { orpc } from "@/utils/orpc";
 
@@ -16,15 +19,22 @@ export const Route = createFileRoute("/jobs/")({
   },
   loader: async ({ context }) => {
     if (!context.session) {
-      throw redirect({
-        to: "/login",
-      });
+      throw redirect({ to: "/login" });
     }
   },
 });
 
 function JobsListPage() {
-  const { data: jobs = [], isLoading } = useQuery(orpc.jobPosts.list.queryOptions());
+  const { persona } = usePersona();
+  const physicianId = persona.kind === "physician" ? persona.physicianId : undefined;
+
+  const { data: jobs = [], isLoading } = useQuery(
+    orpc.jobPosts.list.queryOptions({
+      input: physicianId ? { physicianId } : undefined,
+    }),
+  );
+
+  const [applyTarget, setApplyTarget] = useState<{ id: string; title: string } | null>(null);
 
   return (
     <div className="mx-auto w-full max-w-[1180px] px-7 py-7">
@@ -37,14 +47,18 @@ function JobsListPage() {
             Job Posts
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create and manage hospital job postings.
+            {persona.kind === "admin"
+              ? "Create and manage hospital job postings."
+              : "Browse open roles and submit your application."}
           </p>
         </div>
-        <Link to="/jobs/new">
-          <Button>
-            <Plus className="size-4" /> New job post
-          </Button>
-        </Link>
+        {persona.kind === "admin" ? (
+          <Link to="/jobs/new">
+            <Button>
+              <Plus className="size-4" /> New job post
+            </Button>
+          </Link>
+        ) : null}
       </div>
 
       {isLoading ? (
@@ -55,20 +69,42 @@ function JobsListPage() {
         <div className="rounded-lg border border-border bg-card">
           <EmptyState
             icon={<FileText className="size-5" />}
-            title="No job posts available"
-            description="Create your first job post to get started."
+            title={persona.kind === "admin" ? "No job posts available" : "No openings yet"}
+            description={
+              persona.kind === "admin"
+                ? "Create your first job post to get started."
+                : "Check back later for new opportunities."
+            }
             action={
-              <Link to="/jobs/new">
-                <Button>
-                  <Plus className="size-4" /> Create job post
-                </Button>
-              </Link>
+              persona.kind === "admin" ? (
+                <Link to="/jobs/new">
+                  <Button>
+                    <Plus className="size-4" /> Create job post
+                  </Button>
+                </Link>
+              ) : undefined
             }
           />
         </div>
       ) : (
-        <JobPostsTable rows={jobs} />
+        <JobPostsTable
+          rows={jobs}
+          mode={persona.kind === "admin" ? "admin" : "physician"}
+          onApply={(row) => setApplyTarget({ id: row.id, title: row.title })}
+        />
       )}
+
+      {persona.kind === "physician" && applyTarget ? (
+        <ApplyDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setApplyTarget(null);
+          }}
+          jobPostId={applyTarget.id}
+          jobTitle={applyTarget.title}
+          physicianId={persona.physicianId}
+        />
+      ) : null}
     </div>
   );
 }
