@@ -1,16 +1,99 @@
 import { db } from "@dokera/db";
+import { applications } from "@dokera/db/schema/applications";
 import { jobPosts } from "@dokera/db/schema/job-posts";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
-import type { JobPostCreateInput, JobPostStatusUpdateInput, JobPostUpdateInput } from "./job-posts.types";
+import type {
+  JobPostCreateInput,
+  JobPostStatusUpdateInput,
+  JobPostUpdateInput,
+} from "./job-posts.types";
 
-export async function findAllJobPosts() {
-  return db.select().from(jobPosts).orderBy(desc(jobPosts.createdAt));
+export async function findAllJobPosts(physicianId?: string) {
+  if (!physicianId) {
+    return db.select().from(jobPosts).orderBy(desc(jobPosts.createdAt));
+  }
+
+  const rows = await db
+    .select({
+      id: jobPosts.id,
+      title: jobPosts.title,
+      specialty: jobPosts.specialty,
+      location: jobPosts.location,
+      scheduleType: jobPosts.scheduleType,
+      compensation: jobPosts.compensation,
+      startDate: jobPosts.startDate,
+      description: jobPosts.description,
+      status: jobPosts.status,
+      createdAt: jobPosts.createdAt,
+      updatedAt: jobPosts.updatedAt,
+      application: {
+        id: applications.id,
+        status: applications.status,
+        availabilityDate: applications.availabilityDate,
+      },
+    })
+    .from(jobPosts)
+    .leftJoin(
+      applications,
+      and(
+        eq(applications.jobPostId, jobPosts.id),
+        eq(applications.physicianId, physicianId),
+      ),
+    )
+    .orderBy(desc(jobPosts.createdAt));
+
+  return rows.map((r) => ({
+    ...r,
+    application: r.application && r.application.id ? r.application : null,
+  }));
 }
 
-export async function findJobPostById(id: string) {
-  const [row] = await db.select().from(jobPosts).where(eq(jobPosts.id, id)).limit(1);
-  return row ?? null;
+export async function findJobPostById(id: string, physicianId?: string) {
+  if (!physicianId) {
+    const [row] = await db
+      .select()
+      .from(jobPosts)
+      .where(eq(jobPosts.id, id))
+      .limit(1);
+    return row ?? null;
+  }
+
+  const [row] = await db
+    .select({
+      id: jobPosts.id,
+      title: jobPosts.title,
+      specialty: jobPosts.specialty,
+      location: jobPosts.location,
+      scheduleType: jobPosts.scheduleType,
+      compensation: jobPosts.compensation,
+      startDate: jobPosts.startDate,
+      description: jobPosts.description,
+      status: jobPosts.status,
+      createdAt: jobPosts.createdAt,
+      updatedAt: jobPosts.updatedAt,
+      application: {
+        id: applications.id,
+        status: applications.status,
+        availabilityDate: applications.availabilityDate,
+      },
+    })
+    .from(jobPosts)
+    .leftJoin(
+      applications,
+      and(
+        eq(applications.jobPostId, jobPosts.id),
+        eq(applications.physicianId, physicianId),
+      ),
+    )
+    .where(eq(jobPosts.id, id))
+    .limit(1);
+
+  if (!row) return null;
+  return {
+    ...row,
+    application: row.application && row.application.id ? row.application : null,
+  };
 }
 
 export async function createJobPost(input: JobPostCreateInput) {

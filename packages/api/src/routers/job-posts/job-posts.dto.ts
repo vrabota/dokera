@@ -38,7 +38,16 @@ export const jobPostUpdateInput = jobPostCreateInput.partial().extend({
   id: z.string().uuid(),
 });
 
-export const jobPostIdInput = z.object({ id: z.string().uuid() });
+export const jobPostIdInput = z.object({
+  id: z.string().uuid(),
+  physicianId: z.string().uuid().optional(),
+});
+
+export const jobPostListInput = z
+  .object({
+    physicianId: z.string().uuid().optional(),
+  })
+  .optional();
 
 export const jobPostStatusUpdateInput = z.object({
   id: z.string().uuid(),

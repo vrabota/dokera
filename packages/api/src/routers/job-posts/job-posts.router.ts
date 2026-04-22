@@ -5,6 +5,7 @@ import { protectedProcedure } from "../../index";
 import {
   jobPostCreateInput,
   jobPostIdInput,
+  jobPostListInput,
   jobPostStatusUpdateInput,
   jobPostUpdateInput,
 } from "./job-posts.dto";
@@ -26,12 +27,12 @@ function requiresFieldsError(missing: string[]): ORPCError<"BAD_REQUEST", unknow
 }
 
 export const jobPostsRouter = {
-  list: protectedProcedure.handler(async () => {
-    return findAllJobPosts();
+  list: protectedProcedure.input(jobPostListInput).handler(async ({ input }) => {
+    return findAllJobPosts(input?.physicianId);
   }),
 
   getById: protectedProcedure.input(jobPostIdInput).handler(async ({ input }) => {
-    const post = await findJobPostById(input.id);
+    const post = await findJobPostById(input.id, input.physicianId);
     if (!post) throw new ORPCError("NOT_FOUND", { message: "Job post not found" });
     return post;
   }),
